@@ -1,0 +1,159 @@
+from collections import deque
+import heapq 
+
+graph = {
+    "College": [("Andheri Station", 5), ("Western Express", 8)],
+    "Andheri Station": [("Naigaon Station", 40)],
+    "Western Express": [("Naigaon Station", 38)],
+    "Naigaon Station": [("Rickshaw Stand", 2)],
+    "Rickshaw Stand": [("Home", 1)],
+    "Home": []
+}
+
+heuristic = {
+    "College": 48,
+    "Andheri Station": 43,
+    "Western Express": 40,
+    "Naigaon Station": 3,
+    "Rickshaw Stand": 1,
+    "Home": 0
+}
+
+# ---------------- BFS ----------------
+def bfs():
+    q = deque([("College", ["College"], 0)])
+    visited = set()
+    explored = 0
+
+    while q:
+        node, path, cost = q.popleft()
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == "Home":
+            print("\nBFS")
+            print("Path :", " -> ".join(path))
+            print("Cost :", cost)
+            print("Nodes Explored :", explored)
+            return
+
+        for nxt, w in graph[node]:
+            q.append((nxt, path + [nxt], cost + w))
+
+# ---------------- DFS ----------------
+def dfs():
+    stack = [("College", ["College"], 0)]
+    visited = set()
+    explored = 0
+
+    while stack:
+        node, path, cost = stack.pop()
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == "Home":
+            print("\nDFS")
+            print("Path :", " -> ".join(path))
+            print("Cost :", cost)
+            print("Nodes Explored :", explored)
+            return
+
+        for nxt, w in graph[node]:
+            stack.append((nxt, path + [nxt], cost + w))
+
+# ---------------- UCS ----------------
+def ucs():
+    pq = [(0, "College", ["College"])]
+    visited = set()
+    explored = 0
+
+    while pq:
+        cost, node, path = heapq.heappop(pq)
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == "Home":
+            print("\nUCS")
+            print("Path :", " -> ".join(path))
+            print("Cost :", cost)
+            print("Nodes Explored :", explored)
+            return
+
+        for nxt, w in graph[node]:
+            heapq.heappush(pq, (cost + w, nxt, path + [nxt]))
+
+# ---------------- Greedy ----------------
+def greedy():
+    pq = [(heuristic["College"], "College", ["College"], 0)]
+    visited = set()
+    explored = 0
+
+    while pq:
+        h, node, path, cost = heapq.heappop(pq)
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == "Home":
+            print("\nGreedy Best First Search")
+            print("Path :", " -> ".join(path))
+            print("Cost :", cost)
+            print("Nodes Explored :", explored)
+            return
+
+        for nxt, w in graph[node]:
+            heapq.heappush(
+                pq,
+                (heuristic[nxt], nxt, path + [nxt], cost + w)
+            )
+
+# ---------------- A* ----------------
+def astar():
+    pq = [(heuristic["College"], 0, "College", ["College"])]
+    visited = set()
+    explored = 0
+
+    while pq:
+        f, cost, node, path = heapq.heappop(pq)
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        explored += 1
+
+        if node == "Home":
+            print("\nA* Search")
+            print("Path :", " -> ".join(path))
+            print("Cost :", cost)
+            print("Nodes Explored :", explored)
+            return
+
+        for nxt, w in graph[node]:
+            new_cost = cost + w
+            heapq.heappush(
+                pq,
+                (new_cost + heuristic[nxt], new_cost, nxt, path + [nxt])
+            )
+
+# Run all algorithms
+bfs()
+dfs()
+ucs()
+greedy()
+astar()
